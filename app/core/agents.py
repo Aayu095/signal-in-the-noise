@@ -159,7 +159,7 @@ def _judge_thesis(stock, forecast, bull, bear, verified, quarantined) -> str:
             "Do not add any new facts, claims or recommendations. Text:\n\n" + base
         )
         r = requests.post(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
             params={"key": key},
             json={"contents": [{"parts": [{"text": prompt}]}]},
             timeout=30,
