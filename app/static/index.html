@@ -23,7 +23,7 @@ body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-s
 /* ---------- masthead ---------- */
 .masthead{border-bottom:3px double var(--rule);padding:20px 0 14px}
 .mast-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:var(--ink2);border-bottom:1px solid var(--hair);padding-bottom:9px}
-.mast-name{font-family:Fraunces,serif;font-weight:900;font-size:clamp(44px,8.2vw,104px);line-height:1.04;letter-spacing:-.5px;text-align:center;padding:18px 0 14px}
+.mast-name{font-family:Fraunces,serif;font-weight:900;font-size:clamp(44px,8.2vw,104px);line-height:1.12;letter-spacing:-.5px;text-align:center;padding:18px 0 32px}
 .mast-name em{font-style:italic;font-weight:600}
 .mast-sub{text-align:center;font-size:12.5px;letter-spacing:3px;text-transform:uppercase;color:var(--ink2)}
 .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse 1.6s infinite}
@@ -287,8 +287,11 @@ function renderShield(s){
   $("sh-quar").textContent = s.claims_quarantined + shieldExtra.quar;
   $("sh-false").textContent = s.false_claims_in_portfolio;
 }
+let shieldRetried = false;
 async function loadShield(){
-  try{ renderShield(await (await fetch("/api/shield")).json()); }catch(e){}
+  try{ const s = await (await fetch("/api/shield")).json(); renderShield(s);
+    if(s.documents_screened===0 && !shieldRetried){ shieldRetried = true; setTimeout(loadShield, 4000); }
+  }catch(e){}
 }
 function bumpShield(r){
   shieldExtra.docs += 1;
