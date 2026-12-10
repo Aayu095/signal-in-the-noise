@@ -13,8 +13,8 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from .core import agents, claims as claims_mod, firewall, market as market_mod
-from .core import news as news_mod, risk as risk_mod
+from .core import agents, claims as claims_mod, firewall, macro as macro_mod
+from .core import market as market_mod, news as news_mod, risk as risk_mod
 
 app = FastAPI(title="Signal in the Noise")
 
@@ -269,28 +269,55 @@ def api_shock(kind: str, ticker: str = "RELIANCE.NS"):
             ticker=ticker,
         ))
     if kind == "rate-hike":
-        docs = news_mod.get_market_news()
-        rbi = [d for d in docs if "rbi" in (d["title"] + d["text"]).lower()
-               or "rate" in d["title"].lower()]
+        hike_bps = 50
         before = _analysis_cache.get(ticker) or run_analysis(ticker)
+        prob_before = before["forecast"]["probability"]
+        shock = macro_mod.rate_shock(stock, hike_bps) if stock else None
+        if shock is None:
+            return {"error": "no market data for ticker"}
+        prob_after = macro_mod.stressed_probability(prob_before, shock)
+        pf = api_portfolio()
+        pf_hit = macro_mod.portfolio_rate_impact(
+            pf["positions"], pf["total_value"], hike_bps)
+        beta_txt = (f"measured beta {shock['beta_vs_nifty']} against the NIFTY"
+                    if shock["beta_vs_nifty"] is not None else "beta unavailable")
+        nim_txt = (f" Its floating-rate loan book earns a margin offset of "
+                   f"+{shock['nim_offset_pct']}% (bank NIM channel)."
+                   if shock["nim_offset_pct"] else "")
         return {
-            "verdict": {"verdict": "event", "label": "Live macro event — desk re-ran on fresh data",
-                        "reason": "Real shocks are handled by re-running the whole desk on "
-                                  "current live data and news, then explaining what changed."},
+            "verdict": {"verdict": "event",
+                        "label": f"Macro shock modelled — repo rate +{hike_bps} bps",
+                        "reason": "The desk prices the shock through two channels: "
+                                  "the tape (beta against the index) and the "
+                                  "fundamentals (sector equity duration)."},
             "ticker": ticker,
-            "forecast_before": before["forecast"]["probability"],
-            "forecast_after": before["forecast"]["probability"],
-            "moved_forecast": False,
-            "entered_evidence": bool(rbi),
+            "forecast_before": prob_before,
+            "forecast_after": prob_after,
+            "moved_forecast": prob_after != prob_before,
+            "entered_evidence": False,
+            "delta_note": "under this scenario, priced by the desk's rate model — "
+                          "the standing forecast is unchanged until real data moves.",
+            "model": {**shock, "portfolio": pf_hit},
             "explanation": (
-                f"Pulled the live market feed: {len(docs)} current stories, "
-                f"{len(rbi)} directly about rates/RBI. The desk re-ran every watchlist "
-                "analysis on this data. Rate moves change the index backdrop for all "
-                "names, so forecasts here are stated against the NIFTY 50 — a rising-rate "
-                "tape makes 'beat the index' a higher bar for rate-sensitive sectors "
-                "like banking, which the Bear agent argues explicitly."
+                f"Scenario: the RBI hikes the repo rate by {hike_bps} basis points. "
+                f"Tape channel: the NIFTY 50 takes an estimated "
+                f"{shock['index_impact_pct']}% hit (index equity duration "
+                f"{macro_mod.INDEX_DURATION} years); {name} carries {beta_txt}, so its "
+                f"immediate tape reaction is about {shock['tape_impact_pct']}%. "
+                f"Fundamental channel: {shock['sector']} carries an equity duration of "
+                f"{shock['equity_duration_years']} years, so the higher discount rate "
+                f"puts its fundamental impact at {shock['fundamental_impact_pct']}%, "
+                f"against the index's {shock['index_impact_pct']}% — a relative impact "
+                f"of {shock['relative_impact_pct']:+}%.{nim_txt} "
+                f"That relative number is what the forecast prices: "
+                f"{prob_before}% → {prob_after}%. Across the paper portfolio the same "
+                f"shock means a drawdown of {pf_hit['drawdown_pct']}% "
+                f"(₹{pf_hit['portfolio_after']:,} after) — the cash floor absorbs "
+                f"the rest. Model assumptions "
+                "(durations, the bank margin offset, 1.5 probability points per 1% "
+                "of relative impact) are disclosed in the README; prices and beta "
+                "are measured from live data."
             ),
-            "live_headlines": [d["title"] for d in docs[:5]],
         }
     return {"error": "unknown shock kind"}
 

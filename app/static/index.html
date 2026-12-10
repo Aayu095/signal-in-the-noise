@@ -373,7 +373,7 @@ async function showFeedResult(r){
     : `<div class="stamp q pop" style="font-size:12px;padding:6px 12px">Quarantined</div>`);
   box.innerHTML = `${stamp}<h4>${v.label||"The desk has ruled"}</h4>
     <p>${r.explanation||v.reason||""}</p>
-    <div class="delta">Forecast for ${r.ticker}: ${r.forecast_before}% → ${r.forecast_after}% ${r.moved_forecast?"— the desk changed its position on verified evidence.":"— unmoved."}</div>
+    <div class="delta">Forecast for ${r.ticker}: ${r.forecast_before}% → ${r.forecast_after}% ${r.delta_note?"— "+r.delta_note:(r.moved_forecast?"— the desk changed its position on verified evidence.":"— unmoved.")}</div>
     ${r.live_headlines?`<p style="font-size:13px;color:var(--ink2)">Live wire: ${r.live_headlines.join(" · ")}</p>`:""}`;
   box.scrollIntoView({behavior:"smooth", block:"nearest"});
   bumpShield(r);

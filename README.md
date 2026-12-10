@@ -14,6 +14,7 @@ Retail investors in India decide what to buy from tips, social-media hype and he
 6. **Manages risk in code** — the paper portfolio enforces hard limits: max 15% in one stock, max 30% in one sector, at least 40% cash. Breaching picks are trimmed or rejected, and every rejection is logged.
 7. **Explains simply** — every verdict is rewritten in plain language for a first-time investor, with a Hindi summary.
 8. **Faces live shocks** — anyone can add an item to the feed (a rumour, a headline, a poisoned “analyst note”) and watch the desk judge it in real time: blocked, quarantined, or verified and acted on.
+9. **Prices macro shocks numerically** — the rate-hike drill is a model, not a narrative. A repo-rate hike is priced through two channels: the *tape channel* (the index move implied by a NIFTY equity duration of 13 years, distributed to each stock by its beta against the NIFTY 50, measured from six months of daily closes) and the *fundamental channel* (sector equity duration — IT Services 18y, Telecom 14y, Energy & Retail 12y, Banking 7y — with a +1.6%-per-100bps net-interest-margin offset for banks, whose floating-rate loan books reprice faster than deposits). The forecast moves on the *relative* impact (stock minus index) at 1.5 probability points per 1%, and the same shock is priced across the paper portfolio. These are disclosed desk assumptions, stated here so judges can challenge them; prices and betas are measured, never assumed.
 
 ## Guardrails
 
