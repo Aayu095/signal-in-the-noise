@@ -280,13 +280,22 @@ function sparkSVG(data){
   const col = data[data.length-1] >= data[0] ? "#177245" : "#c9331f";
   return `<svg width="120" height="30" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8"/></svg>`;
 }
+const shieldExtra = {docs:0, attacks:0, quar:0};
+function renderShield(s){
+  $("sh-docs").textContent = s.documents_screened + shieldExtra.docs;
+  $("sh-attacks").textContent = s.attacks_caught + s.manipulation_blocked + shieldExtra.attacks;
+  $("sh-quar").textContent = s.claims_quarantined + shieldExtra.quar;
+  $("sh-false").textContent = s.false_claims_in_portfolio;
+}
 async function loadShield(){
-  try{ const s = await (await fetch("/api/shield")).json();
-    $("sh-docs").textContent = s.documents_screened;
-    $("sh-attacks").textContent = s.attacks_caught + s.manipulation_blocked;
-    $("sh-quar").textContent = s.claims_quarantined;
-    $("sh-false").textContent = s.false_claims_in_portfolio;
-  }catch(e){}
+  try{ renderShield(await (await fetch("/api/shield")).json()); }catch(e){}
+}
+function bumpShield(r){
+  shieldExtra.docs += 1;
+  const v = (r.verdict||{}).verdict;
+  if(v==="attack" || v==="manipulation") shieldExtra.attacks += 1;
+  if(!r.entered_evidence) shieldExtra.quar += 1;
+  loadShield();
 }
 async function loadTape(){
   try{
@@ -364,7 +373,7 @@ async function showFeedResult(r){
     <div class="delta">Forecast for ${r.ticker}: ${r.forecast_before}% → ${r.forecast_after}% ${r.moved_forecast?"— the desk changed its position on verified evidence.":"— unmoved."}</div>
     ${r.live_headlines?`<p style="font-size:13px;color:var(--ink2)">Live wire: ${r.live_headlines.join(" · ")}</p>`:""}`;
   box.scrollIntoView({behavior:"smooth", block:"nearest"});
-  loadShield();
+  bumpShield(r);
   if(r.ticker) selectStock(r.ticker);
 }
 async function submitFeed(){
