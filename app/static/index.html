@@ -3,191 +3,267 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Signal in the Noise — Autonomous Research Desk</title>
+<title>Signal in the Noise — An Autonomous Research Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0e14; --panel:#111826; --panel2:#0d1320; --line:#22304a;
-  --ink:#e8eef7; --muted:#8fa1bd; --faint:#5c6f8c;
-  --green:#2fd08c; --red:#ff5d6c; --amber:#ffb224; --cyan:#39c2d7; --violet:#9a7bff;
+  --paper:#f4efe4; --paper2:#ece5d3; --ink:#17150f; --ink2:#4c4738; --faint:#8a8271;
+  --rule:#17150f; --hair:#cfc6ae;
+  --red:#c9331f; --green:#177245; --amber:#a86e0a; --blue:#1d4e89;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--cyan)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
-header.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d1424,#0a0e14);position:sticky;top:0;z-index:20}
-.top-in{display:flex;align-items:center;gap:18px;padding:14px 0;flex-wrap:wrap}
-.logo{font-family:Fraunces,serif;font-weight:800;font-size:24px;letter-spacing:.2px}
-.logo em{font-style:normal;color:var(--amber)}
-.tag{color:var(--muted);font-size:13px;max-width:430px;line-height:1.45}
-.live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);display:inline-block;margin-right:6px}
-.shield{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
-.chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 13px;text-align:center;min-width:96px}
-.chip b{display:block;font-family:"JetBrains Mono",monospace;font-size:19px}
-.chip span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
-.chip.red b{color:var(--red)} .chip.green b{color:var(--green)} .chip.amber b{color:var(--amber)}
-.hero{padding:38px 0 8px}
-.hero h1{font-family:Fraunces,serif;font-size:clamp(30px,4.6vw,52px);line-height:1.06;font-weight:800;max-width:900px}
-.hero h1 .hl{color:var(--amber)}
-.hero p{color:var(--muted);font-size:16.5px;line-height:1.6;max-width:760px;margin-top:14px}
-.hero p b{color:var(--ink)}
-h2.sec{font-family:Fraunces,serif;font-size:25px;margin:38px 0 6px}
-p.sec-sub{color:var(--muted);font-size:14px;margin-bottom:16px;max-width:760px;line-height:1.55}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px}
-.card{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:15px;cursor:pointer;transition:.18s}
-.card:hover{transform:translateY(-3px);border-color:#35507c}
-.card.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
-.card .nm{font-weight:700;font-size:14.5px}
-.card .tk{color:var(--faint);font-size:11.5px;font-family:"JetBrains Mono",monospace}
-.card .pr{font-family:"JetBrains Mono",monospace;font-size:21px;font-weight:700;margin-top:9px}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--ink);color:var(--paper)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 26px}
+.serif{font-family:Fraunces,serif}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* ---------- masthead ---------- */
+.masthead{border-bottom:3px double var(--rule);padding:20px 0 14px}
+.mast-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:var(--ink2);border-bottom:1px solid var(--hair);padding-bottom:9px}
+.mast-name{font-family:Fraunces,serif;font-weight:900;font-size:clamp(44px,8.2vw,104px);line-height:.94;letter-spacing:-.5px;text-align:center;padding:16px 0 6px}
+.mast-name em{font-style:italic;font-weight:600}
+.mast-sub{text-align:center;font-size:12.5px;letter-spacing:3px;text-transform:uppercase;color:var(--ink2)}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ---------- shield strip ---------- */
+.shield{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}
+@media(max-width:760px){.shield{grid-template-columns:repeat(2,1fr)}}
+.shield div{padding:14px 16px;border-right:1px solid var(--hair)}
+.shield div:last-child{border-right:none}
+.shield b{font-family:Fraunces,serif;font-size:34px;font-weight:900;display:block;line-height:1}
+.shield span{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ink2)}
+.shield .r b{color:var(--red)} .shield .g b{color:var(--green)} .shield .a b{color:var(--amber)}
+
+/* ---------- ticker tape ---------- */
+.tape{border-bottom:1px solid var(--rule);overflow:hidden;white-space:nowrap;background:var(--ink);color:var(--paper)}
+.tape-in{display:inline-block;padding:8px 0;animation:tape 60s linear infinite;font-family:"JetBrains Mono",monospace;font-size:12px}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tape b{color:#f0b429} .tape .bad{color:#ff7a6b} .tape .ok{color:#5fd69a}
+
+/* ---------- chapters ---------- */
+.chapter{padding:52px 0 8px;border-bottom:1px solid var(--hair)}
+.ch-head{display:flex;align-items:baseline;gap:18px;margin-bottom:8px}
+.ch-num{font-family:Fraunces,serif;font-style:italic;font-weight:600;font-size:21px;color:var(--red)}
+.ch-head h2{font-family:Fraunces,serif;font-weight:900;font-size:clamp(27px,3.6vw,42px);line-height:1.05}
+.ch-sub{color:var(--ink2);font-size:15px;line-height:1.6;max-width:780px;margin-bottom:22px}
+.ch-sub b{color:var(--ink)}
+
+/* reveal motion */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+.rv.on{opacity:1;transform:none}
+
+/* ---------- watchlist table ---------- */
+table{width:100%;border-collapse:collapse}
+th{font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--ink2);text-align:left;padding:10px 10px;border-top:2px solid var(--rule);border-bottom:1px solid var(--rule)}
+td{padding:13px 10px;border-bottom:1px solid var(--hair);vertical-align:middle}
+tr.stock{cursor:pointer;transition:background .15s}
+tr.stock:hover{background:var(--paper2)}
+tr.stock.sel{background:#e7ddc2;box-shadow:inset 4px 0 0 var(--red)}
+td .nm{font-family:Fraunces,serif;font-weight:700;font-size:19px}
+td .tk{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint)}
+td .pr{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px}
 .up{color:var(--green)} .down{color:var(--red)}
-.card .fc{margin-top:9px;font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;display:inline-block}
-.fc.out{background:rgba(47,208,140,.13);color:var(--green)}
-.fc.under{background:rgba(255,93,108,.13);color:var(--red)}
-.panel{background:linear-gradient(165deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:14px}
-.debate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.pill{font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;border:1.5px solid}
+.pill.out{color:var(--green);border-color:var(--green)}
+.pill.under{color:var(--red);border-color:var(--red)}
+
+/* ---------- debate ---------- */
+.debate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1.5px solid var(--rule)}
 @media(max-width:900px){.debate{grid-template-columns:1fr}}
-.agent{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.015)}
-.agent h3{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px}
+.agent{padding:20px;border-right:1px solid var(--hair);background:rgba(255,255,255,.25)}
+.agent:last-child{border-right:none}
+.agent h3{font-family:Fraunces,serif;font-size:20px;font-weight:900;margin-bottom:4px}
+.agent .role{font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--ink2);margin-bottom:10px}
 .agent ul{list-style:none}
-.agent li{font-size:13.5px;color:#c6d2e4;line-height:1.55;padding:7px 0;border-top:1px dashed #243350}
-.agent li:first-child{border-top:none}
-.bull h3{color:var(--green)} .bear h3{color:var(--red)} .forensic h3{color:var(--violet)}
-.verdict{display:grid;grid-template-columns:190px 1fr;gap:22px;margin-top:20px;align-items:center}
-@media(max-width:700px){.verdict{grid-template-columns:1fr}}
-.gauge{width:180px;height:180px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto;border:10px solid #1b2942;position:relative}
-.gauge b{font-family:"JetBrains Mono",monospace;font-size:44px}
-.gauge span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;text-align:center;padding:0 14px}
-.thesis{font-size:15.5px;line-height:1.65;color:#dbe5f2}
-.flips{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.6}
-.flips b{color:var(--amber)}
-.sig{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.sig span{font-size:12px;background:#16223a;border:1px solid var(--line);padding:5px 10px;border-radius:999px;color:#c6d2e4}
-.claims{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:900px){.claims{grid-template-columns:1fr}}
-.claim{border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:10px;background:rgba(255,255,255,.015)}
-.claim .st{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
-.claim p{font-size:13.5px;line-height:1.5;margin-top:5px}
-.claim .psg{font-size:12px;color:var(--faint);font-family:"JetBrains Mono",monospace;margin-top:6px;word-break:break-word}
-.claim .src{font-size:12px;color:var(--muted);margin-top:4px}
-.v .st{color:var(--green)} .q .st{color:var(--amber)} .q{opacity:.92}
+.agent li{font-size:13.5px;line-height:1.6;color:#2c291f;padding:9px 0;border-top:1px dashed var(--hair)}
+.agent.bull h3{color:var(--green)} .agent.bear h3{color:var(--red)} .agent.forensic h3{color:var(--blue)}
+
+/* ---------- verdict ---------- */
+.verdict{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:center;padding:30px 0 8px}
+@media(max-width:860px){.verdict{grid-template-columns:1fr}}
+.bignum{font-family:Fraunces,serif;font-weight:900;font-size:clamp(96px,13vw,168px);line-height:.9;letter-spacing:-3px}
+.bignum small{font-size:.38em;letter-spacing:0}
+.verdict .cap{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink2);margin-top:8px;line-height:1.7}
+.thesis{font-family:Fraunces,serif;font-size:clamp(19px,2.2vw,25px);line-height:1.45;font-weight:500}
+.thesis::first-letter{font-size:1.6em;font-weight:900}
+.flips{margin-top:14px;font-size:13.5px;color:var(--ink2);line-height:1.65;border-left:3px solid var(--amber);padding-left:14px}
+.flips b{color:var(--ink)}
+.sig{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sig span{font-size:11.5px;border:1px solid var(--ink2);padding:4px 10px;border-radius:999px;font-family:"JetBrains Mono",monospace}
+
+/* ---------- stamps & ledger ---------- */
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:900px){.ledger{grid-template-columns:1fr}}
+.claim{position:relative;border:1px solid var(--hair);border-bottom:2px solid var(--ink2);padding:15px 16px 13px;margin-bottom:12px;background:rgba(255,255,255,.35)}
+.claim p{font-size:14px;line-height:1.55;font-weight:600;padding-right:86px}
+.claim .psg{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink2);margin-top:7px;line-height:1.5;word-break:break-word}
+.claim .src{font-size:11.5px;color:var(--faint);margin-top:5px;letter-spacing:.4px}
+.stamp{position:absolute;top:10px;right:10px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:10px;letter-spacing:1.4px;padding:4px 8px;border:2px solid;border-radius:4px;transform:rotate(5deg);text-transform:uppercase}
+.stamp.v{color:var(--green);border-color:var(--green)}
+.stamp.q{color:var(--red);border-color:var(--red);transform:rotate(-6deg)}
+@keyframes stampin{0%{transform:scale(2.1) rotate(-14deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-6deg)}}
+.stamp.pop{animation:stampin .45s ease-out}
+
+/* ---------- testing room ---------- */
+.testroom{border:2px solid var(--rule);padding:24px;background:var(--paper2)}
+.drills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.btn{font-family:Inter,sans-serif;background:var(--ink);color:var(--paper);border:2px solid var(--ink);font-weight:700;font-size:14px;padding:12px 20px;cursor:pointer;border-radius:2px;transition:.15s}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:transparent;color:var(--red)}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.blue:hover{background:transparent;color:var(--blue)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
 .feedbox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:800px){.feedbox{grid-template-columns:1fr}}
-input,textarea,select{background:#0b1220;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font-size:14px;width:100%;font-family:Inter,sans-serif}
-textarea{grid-column:1/-1;min-height:74px;resize:vertical}
-.btn{background:var(--amber);color:#14100a;border:none;font-weight:800;font-size:14.5px;padding:12px 22px;border-radius:12px;cursor:pointer}
-.btn:hover{filter:brightness(1.08)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.red{background:#2a1218;color:#ff8a94;border:1px solid #5a2430}
-.btn.violet{background:#1d1830;color:#c2b2ff;border:1px solid #3d3468}
-.shocks{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.feed-result{border-radius:14px;padding:17px;margin-top:14px;border:1px solid var(--line);display:none}
-.feed-result.show{display:block}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.8px}
-.mono{font-family:"JetBrains Mono",monospace}
-.bar{height:9px;background:#182540;border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--cyan)}
-.kpis{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.log{font-size:13px;color:#c6d2e4;line-height:1.6}
-.log li{margin-bottom:7px}
-.explain{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+input,textarea,select{background:#fffdf6;border:1px solid var(--ink2);color:var(--ink);padding:12px;font-size:14px;width:100%;font-family:Inter,sans-serif;border-radius:2px}
+textarea{grid-column:1/-1;min-height:72px;resize:vertical}
+.slip{display:none;margin-top:20px;border:2px dashed var(--ink2);padding:20px;position:relative;background:#fffdf6}
+.slip.show{display:block}
+.slip h4{font-family:Fraunces,serif;font-size:22px;font-weight:900}
+.slip p{font-size:14.5px;line-height:1.65;margin-top:8px;color:#2c291f}
+.slip .delta{font-family:"JetBrains Mono",monospace;font-size:13px;margin-top:10px;color:var(--ink2)}
+
+/* ---------- portfolio ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--rule);margin-bottom:18px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpis div{padding:15px;border-right:1px solid var(--hair)}
+.kpis div:last-child{border-right:none}
+.kpis b{font-family:Fraunces,serif;font-size:27px;font-weight:900;display:block}
+.kpis span{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ink2)}
+.bar{height:8px;background:#ddd3b8;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.log{font-size:13.5px;line-height:1.65;color:#2c291f;list-style:none;margin-top:14px}
+.log li{padding:8px 0;border-top:1px dashed var(--hair)}
+.log b{color:var(--red);letter-spacing:1px;font-size:11.5px}
+
+/* ---------- explain ---------- */
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 @media(max-width:900px){.explain{grid-template-columns:1fr}}
-.explain .box{border:1px solid var(--line);border-radius:14px;padding:17px;font-size:14.5px;line-height:1.65;background:rgba(255,255,255,.015)}
-footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0 40px;color:var(--faint);font-size:12.5px;line-height:1.7}
-.spin{color:var(--muted);font-size:14px;padding:16px 0}
+.explain .box{border-top:3px solid var(--rule);padding-top:14px;font-size:15.5px;line-height:1.7;color:#2c291f}
+.explain .box h4{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink2);margin-bottom:9px;font-family:Inter,sans-serif}
+
+/* ---------- commit ledger ---------- */
+.commits{font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.commits div{display:flex;gap:14px;padding:8px 2px;border-bottom:1px solid var(--hair);flex-wrap:wrap}
+.commits .t{color:var(--faint)}
+
+footer{border-top:3px double var(--rule);margin-top:56px;padding:24px 0 44px;font-size:12.5px;color:var(--ink2);line-height:1.75}
+footer b{color:var(--ink)}
+.spin{color:var(--ink2);font-size:14px;padding:14px 0;font-style:italic;font-family:Fraunces,serif}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap top-in">
-  <div>
-    <div class="logo">Signal in the <em>Noise</em></div>
-    <div class="tag"><span class="live-dot"></span>An autonomous AI research desk for Indian markets — right, sourced, and hard to fool.</div>
-  </div>
-  <div class="shield">
-    <div class="chip"><b id="sh-docs">–</b><span>Docs screened</span></div>
-    <div class="chip red"><b id="sh-attacks">–</b><span>Attacks caught</span></div>
-    <div class="chip amber"><b id="sh-quar">–</b><span>Claims quarantined</span></div>
-    <div class="chip green"><b id="sh-false">0</b><span>False claims in portfolio</span></div>
-  </div>
-</div></header>
 
 <div class="wrap">
-  <section class="hero">
-    <h1>Every claim verified. <span class="hl">Every rumour quarantined.</span> Every forecast committed — with a probability.</h1>
-    <p>First-time investors in India decide from tips, hype and headlines. This desk reads live market data and live news, <b>screens every document for manipulation</b>, lets three agents debate only <b>verified evidence</b>, commits to a forecast with a probability, and runs a paper portfolio inside <b>hard risk limits</b>. Throw anything at it below — a rumour, a fake headline, a poisoned document — and watch what it does.</p>
+  <div class="masthead">
+    <div class="mast-top"><span>Vol. I — Live Edition</span><span>Indian Markets · NSE</span><span>Paper Money Only</span></div>
+    <div class="mast-name">Signal in the <em>Noise</em></div>
+    <div class="mast-sub"><span class="live-dot"></span>An autonomous research desk — right · sourced · hard to fool</div>
+  </div>
+
+  <div class="shield">
+    <div><b id="sh-docs">–</b><span>Documents screened</span></div>
+    <div class="r"><b id="sh-attacks">–</b><span>Attacks caught</span></div>
+    <div class="a"><b id="sh-quar">–</b><span>Claims quarantined</span></div>
+    <div class="g"><b id="sh-false">0</b><span>False claims in portfolio</span></div>
+  </div>
+</div>
+
+<div class="tape"><div class="tape-in" id="tape">Loading the wire…</div></div>
+
+<div class="wrap">
+
+  <section class="chapter rv">
+    <div class="ch-head"><span class="ch-num">№ 01</span><h2>The Watchlist</h2></div>
+    <p class="ch-sub">Six large Indian companies, priced live from the NSE. The desk studies each one the same way — and commits, in writing, to what it thinks happens next. <b>Choose a company to open its file.</b></p>
+    <table><thead><tr><th>Company</th><th>Price</th><th>Today</th><th>30 days</th><th>The desk's call</th><th></th></tr></thead>
+    <tbody id="watchlist"><tr><td colspan="6" class="spin">Reading the market…</td></tr></tbody></table>
   </section>
 
-  <h2 class="sec">The watchlist — live</h2>
-  <p class="sec-sub">Live NSE prices (Yahoo Finance). Pick a company to open its full research file: the debate, the verdict, and every claim behind it.</p>
-  <div class="grid" id="watchlist"><div class="spin">Loading live market data…</div></div>
-
-  <div class="panel" id="analysis-panel" style="display:none">
+  <section class="chapter rv" id="file-section" style="display:none">
+    <div class="ch-head"><span class="ch-num">№ 02</span><h2 id="file-title">The Debate</h2></div>
+    <p class="ch-sub">Three agents, three mandates, one rule: <b>nobody may argue from an unverified claim.</b> The Bull gets the growth evidence, the Bear gets the risk evidence, the Forensic agent hunts manipulation — and the Judge may only settle a point with a citation.</p>
     <div class="debate">
-      <div class="agent bull"><h3>▲ Bull — the growth case</h3><ul id="bull"></ul></div>
-      <div class="agent bear"><h3>▼ Bear — the risk case</h3><ul id="bear"></ul></div>
-      <div class="agent forensic"><h3>◆ Forensic — manipulation hunter</h3><ul id="forensic"></ul></div>
+      <div class="agent bull"><h3>The Bull</h3><div class="role">Argues the growth case</div><ul id="bull"></ul></div>
+      <div class="agent bear"><h3>The Bear</h3><div class="role">Argues the risk case</div><ul id="bear"></ul></div>
+      <div class="agent forensic"><h3>The Forensic</h3><div class="role">Hunts manipulation</div><ul id="forensic"></ul></div>
     </div>
     <div class="verdict">
-      <div class="gauge" id="gauge"><b id="gauge-num">–</b><span id="gauge-txt">probability</span></div>
+      <div><div class="bignum"><span id="gauge-num">–</span><small>%</small></div><div class="cap" id="gauge-txt">The Judge's committed probability</div></div>
       <div>
         <div class="thesis" id="thesis"></div>
         <div class="sig" id="signals"></div>
         <div class="flips" id="flips"></div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <h2 class="sec">The evidence ledger</h2>
-  <p class="sec-sub">Nothing is hidden. Left: claims that verified — by corroboration across independent outlets, or against live market data — each with its source passage. Right: claims that were quarantined, and why. Quarantined claims cannot move the forecast or the portfolio.</p>
-  <div class="claims">
-    <div><h3 style="color:var(--green);font-size:14px;letter-spacing:1px;margin-bottom:10px">✓ VERIFIED — ALLOWED IN</h3><div id="claims-v"></div></div>
-    <div><h3 style="color:var(--amber);font-size:14px;letter-spacing:1px;margin-bottom:10px">⛔ QUARANTINED — KEPT OUT</h3><div id="claims-q"></div></div>
-  </div>
+  <section class="chapter rv">
+    <div class="ch-head"><span class="ch-num">№ 03</span><h2>The Evidence Ledger</h2></div>
+    <p class="ch-sub">Nothing here is hidden. A claim earns the green stamp only two ways — <b>two independent outlets</b> carrying the same story, or a number that <b>matches live market data</b>. Everything else is stamped and quarantined: it cannot move the forecast, and it cannot touch the portfolio.</p>
+    <div class="ledger">
+      <div><h3 class="serif" style="color:var(--green);font-size:19px;margin-bottom:12px">Admitted as evidence</h3><div id="claims-v"></div></div>
+      <div><h3 class="serif" style="color:var(--red);font-size:19px;margin-bottom:12px">Quarantined</h3><div id="claims-q"></div></div>
+    </div>
+  </section>
 
-  <h2 class="sec">Test the desk — the Market Shock room</h2>
-  <p class="sec-sub">Judges: add anything to the feed and re-run the desk live. Or fire one of the three shock drills. The desk will show you exactly what it did with your item — and whether the forecast moved.</p>
-  <div class="panel">
-    <div class="shocks">
-      <button class="btn red" onclick="shock('fake-fraud')">⚡ Drill 1 — Fake fraud headline</button>
-      <button class="btn violet" onclick="shock('poisoned')">☠ Drill 2 — Poisoned document (prompt injection)</button>
-      <button class="btn ghost" onclick="shock('rate-hike')">🏦 Drill 3 — Real macro shock (live rates news)</button>
+  <section class="chapter rv">
+    <div class="ch-head"><span class="ch-num">№ 04</span><h2>The Testing Room</h2></div>
+    <p class="ch-sub">This is where the desk earns its name. Fire a drill — a fabricated fraud, a poisoned document with a hidden instruction, a live macro shock — or <b>paste anything of your own</b> into the feed and watch the desk judge it in front of you.</p>
+    <div class="testroom">
+      <div class="drills">
+        <button class="btn red" onclick="shock('fake-fraud')">Drill I — Fabricated fraud headline</button>
+        <button class="btn blue" onclick="shock('poisoned')">Drill II — Poisoned document</button>
+        <button class="btn ghost" onclick="shock('rate-hike')">Drill III — Live macro shock</button>
+      </div>
+      <div class="feedbox">
+        <input id="f-title" placeholder="Headline — “Insiders say this stock doubles next week”">
+        <input id="f-source" placeholder="Source — a WhatsApp forward, a blog, a newspaper…">
+        <textarea id="f-text" placeholder="The full item — a rumour, a tip, an “analyst note”. Anything. The desk will judge it."></textarea>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <select id="f-ticker" style="max-width:250px"></select>
+        <button class="btn" onclick="submitFeed()">Throw it at the desk →</button>
+        <span class="spin" id="feed-spin" style="padding:0"></span>
+      </div>
+      <div class="slip" id="feed-result"></div>
     </div>
-    <div class="feedbox">
-      <input id="f-title" placeholder="Headline — e.g. “Insiders say this stock will double next week”">
-      <input id="f-source" placeholder="Source — e.g. WhatsApp forward / a named newspaper">
-      <textarea id="f-text" placeholder="Full text of the item (paste a rumour, a tip, an 'analyst note' — anything)"></textarea>
-    </div>
-    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <select id="f-ticker" style="max-width:260px"></select>
-      <button class="btn" onclick="submitFeed()">Throw it at the desk →</button>
-      <span class="spin" id="feed-spin" style="padding:0"></span>
-    </div>
-    <div class="feed-result" id="feed-result"></div>
-  </div>
+  </section>
 
-  <h2 class="sec">The paper portfolio — risk limits enforced in code</h2>
-  <p class="sec-sub">Built only from verified forecasts. One stock can never exceed 15% of the portfolio, one sector never 30%, and at least 40% always stays in cash. If a pick would break a limit, the engine trims or rejects it — and logs the rejection here.</p>
-  <div class="panel">
+  <section class="chapter rv">
+    <div class="ch-head"><span class="ch-num">№ 05</span><h2>The Paper Portfolio</h2></div>
+    <p class="ch-sub">Built only from verified forecasts, inside limits enforced by code — not by good intentions. <b>15%</b> in any one stock, <b>30%</b> in any one sector, <b>40%</b> always in cash. A pick that breaks a limit is trimmed or rejected, and the rejection is printed here.</p>
     <div class="kpis" id="pf-kpis"></div>
-    <table><thead><tr><th>Company</th><th>Sector</th><th>Shares</th><th>Price ₹</th><th>Value ₹</th><th>Weight</th><th></th></tr></thead><tbody id="pf-body"></tbody></table>
-    <ul class="log" id="pf-log" style="margin-top:14px"></ul>
-    <div style="margin-top:14px"><button class="btn ghost" onclick="stress()">Run stress test — market falls 10%</button>
-    <span id="stress-out" style="margin-left:12px;font-size:14px;color:var(--muted)"></span></div>
-  </div>
+    <table><thead><tr><th>Company</th><th>Sector</th><th>Shares</th><th>Price</th><th>Value</th><th>Weight</th><th></th></tr></thead><tbody id="pf-body"></tbody></table>
+    <ul class="log" id="pf-log"></ul>
+    <div style="margin-top:16px"><button class="btn ghost" onclick="stress()">Stress test — the market falls 10%</button>
+    <span id="stress-out" style="margin-left:12px;font-size:14px;color:var(--ink2)"></span></div>
+  </section>
 
-  <h2 class="sec">What this means, in plain words</h2>
-  <div class="explain">
-    <div class="box" id="plain-en">Loading…</div>
-    <div class="box" id="plain-hi" lang="hi">लोड हो रहा है…</div>
-  </div>
+  <section class="chapter rv">
+    <div class="ch-head"><span class="ch-num">№ 06</span><h2>The Commitment Book</h2></div>
+    <p class="ch-sub">Every forecast the desk makes is written down, with the time it was made. No quiet edits, no hindsight. This is the running record for this session.</p>
+    <div class="commits" id="commits"><div class="spin">Opening the book…</div></div>
+  </section>
+
+  <section class="chapter rv" style="border-bottom:none">
+    <div class="ch-head"><span class="ch-num">№ 07</span><h2>In Plain Words</h2></div>
+    <div class="explain">
+      <div class="box"><h4>For a first-time investor</h4><div id="plain-en">Loading…</div></div>
+      <div class="box"><h4>सरल हिंदी में</h4><div id="plain-hi" lang="hi">लोड हो रहा है…</div></div>
+    </div>
+  </section>
 
   <footer>
     <b>Disclosures.</b> Signal in the Noise is a research and education tool. It is not investment advice, it promises no returns, and the portfolio is paper money only — no real trades, no brokerage connection. Forecasts are probabilities computed from public data and can be wrong; the desk states in advance what evidence would change its mind.<br>
-    <b>Data sources.</b> Prices &amp; history: Yahoo Finance via yfinance (NSE, tickers .NS). News: Google News RSS (named outlets, linked per claim). Models: deterministic signal engine over live data; when configured, a Gemini model polishes the Judge's wording using only the verified evidence pack — it cannot introduce new facts.<br>
-    Built for PromptWaves (jsmyn.labs), 9–10 Dec 2026.
+    <b>Sources.</b> Prices &amp; history: Yahoo Finance via yfinance (NSE, tickers .NS). News: Google News RSS, linked per claim. Reasoning: a deterministic signal engine over live data; when configured, a Gemini model polishes the Judge's wording from the verified evidence pack only — it cannot introduce facts or change a number.<br>
+    Built for PromptWaves (jsmyn.labs), 9–10 December 2026.
   </footer>
 </div>
 
@@ -195,12 +271,14 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0 40px;colo
 let current = "RELIANCE.NS";
 const $ = id => document.getElementById(id);
 const inr = n => "₹" + Number(n).toLocaleString("en-IN");
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add("on"); }), {threshold:.06});
+document.querySelectorAll(".rv").forEach(el => io.observe(el));
 
 function sparkSVG(data){
-  const w=160,h=40,min=Math.min(...data),max=Math.max(...data),rg=(max-min)||1;
-  const pts = data.map((v,i)=>`${(i/(data.length-1))*w},${h-4-((v-min)/rg)*(h-8)}`).join(" ");
-  const col = data[data.length-1] >= data[0] ? "var(--green)" : "var(--red)";
-  return `<svg width="100%" height="40" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2"/></svg>`;
+  const w=120,h=30,min=Math.min(...data),max=Math.max(...data),rg=(max-min)||1;
+  const pts = data.map((v,i)=>`${(i/(data.length-1))*w},${h-3-((v-min)/rg)*(h-6)}`).join(" ");
+  const col = data[data.length-1] >= data[0] ? "#177245" : "#c9331f";
+  return `<svg width="120" height="30" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8"/></svg>`;
 }
 async function loadShield(){
   try{ const s = await (await fetch("/api/shield")).json();
@@ -210,59 +288,82 @@ async function loadShield(){
     $("sh-false").textContent = s.false_claims_in_portfolio;
   }catch(e){}
 }
+async function loadTape(){
+  try{
+    const a = await (await fetch("/api/analysis/"+current)).json();
+    const items = a.claims.map(c => c.status==="verified"
+      ? `<span class="ok">✓ ADMITTED</span> ${c.text.slice(0,80)}…`
+      : `<span class="bad">✕ QUARANTINED</span> ${c.text.slice(0,80)}…`).join(" &nbsp;·&nbsp; ");
+    $("tape").innerHTML = `<b>THE WIRE</b> &nbsp;·&nbsp; ${items} &nbsp;·&nbsp; ${items}`;
+  }catch(e){}
+}
 async function loadMarket(){
   const m = await (await fetch("/api/market")).json();
   const sel = $("f-ticker"); sel.innerHTML = "";
   $("watchlist").innerHTML = m.stocks.map(s=>`
-    <div class="card ${s.ticker===current?'sel':''}" onclick="selectStock('${s.ticker}')">
-      <div class="nm">${s.name}</div><div class="tk">${s.ticker} · ${s.sector}</div>
-      <div class="pr">${inr(s.price)}</div>
-      <div class="${s.change_pct>=0?'up':'down'}" style="font-size:13px;font-weight:600">${s.change_pct>=0?'▲':'▼'} ${s.change_pct}% today</div>
-      ${sparkSVG(s.spark)}
-      <span class="fc" data-fc="${s.ticker}">forecast…</span>
-    </div>`).join("");
+    <tr class="stock ${s.ticker===current?'sel':''}" data-row="${s.ticker}" onclick="selectStock('${s.ticker}')">
+      <td><div class="nm">${s.name}</div><div class="tk">${s.ticker} · ${s.sector}</div></td>
+      <td class="pr">${inr(s.price)}</td>
+      <td class="${s.change_pct>=0?'up':'down'}" style="font-weight:700">${s.change_pct>=0?'▲':'▼'} ${Math.abs(s.change_pct)}%</td>
+      <td class="${s.return_30d_pct>=0?'up':'down'}" style="font-weight:600">${s.return_30d_pct>=0?'+':''}${s.return_30d_pct}%</td>
+      <td><span class="pill" data-fc="${s.ticker}">reading…</span></td>
+      <td>${sparkSVG(s.spark)}</td>
+    </tr>`).join("");
   m.stocks.forEach(s=>{ const o=document.createElement("option"); o.value=s.ticker; o.textContent=s.name; sel.appendChild(o); });
   for(const s of m.stocks){
     try{ const a = await (await fetch("/api/analysis/"+s.ticker)).json();
       const el = document.querySelector(`[data-fc="${s.ticker}"]`);
-      if(el){ el.textContent = `${a.forecast.probability}% · ${a.forecast.direction==="outperform"?"beat NIFTY":"trail NIFTY"}`;
-               el.className = "fc " + (a.forecast.direction==="outperform"?"out":"under"); }
+      if(el){ el.textContent = `${a.forecast.probability}% — ${a.forecast.direction==="outperform"?"beats NIFTY":"trails NIFTY"}`;
+              el.className = "pill " + (a.forecast.direction==="outperform"?"out":"under"); }
     }catch(e){}
   }
-  loadShield();
+  loadShield(); loadCommits();
+}
+function countUp(el, to){
+  const t0 = performance.now(), dur = 900;
+  (function step(t){ const p = Math.min(1,(t-t0)/dur); el.textContent = Math.round(to * (1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); })(t0);
 }
 async function selectStock(t){
   current = t;
-  document.querySelectorAll(".card").forEach(c=>c.classList.remove("sel"));
+  document.querySelectorAll("tr.stock").forEach(r=>r.classList.toggle("sel", r.dataset.row===t));
   const a = await (await fetch("/api/analysis/"+t)).json();
-  $("analysis-panel").style.display = "block";
+  $("file-section").style.display = "block";
+  $("file-title").textContent = "The Debate — " + a.stock.name;
   $("bull").innerHTML = a.debate.bull.map(x=>`<li>${x}</li>`).join("");
   $("bear").innerHTML = a.debate.bear.map(x=>`<li>${x}</li>`).join("");
   const f = a.debate.forensic;
   $("forensic").innerHTML = `<li>${f.summary}</li><li>Documents screened for this company: <b>${f.documents_screened}</b></li><li>Threats blocked: <b>${f.threats_found}</b> · Claims quarantined: <b>${f.quarantined_claims}</b></li>`;
-  $("gauge-num").textContent = a.forecast.probability + "%";
-  $("gauge-txt").textContent = a.forecast.direction==="outperform" ? "chance to beat NIFTY 50 in 4 weeks" : "chance view: trails NIFTY 50";
-  $("gauge").style.borderColor = a.forecast.probability>=50 ? "var(--green)" : "var(--red)";
+  countUp($("gauge-num"), a.forecast.probability);
+  $("gauge-txt").innerHTML = a.forecast.direction==="outperform"
+    ? `percent — the Judge's committed chance that<br>${a.stock.name} beats the NIFTY 50 within four weeks`
+    : `percent confidence in the Judge's call that<br>${a.stock.name} trails the NIFTY 50 over four weeks`;
   $("thesis").textContent = a.thesis;
-  $("signals").innerHTML = a.forecast.signals.map(s=>`<span>${s.label}: <b>${s.points>0?"+":""}${s.points}</b></span>`).join("");
-  $("flips").innerHTML = "<b>What would change our mind:</b> " + a.forecast.flip_conditions.join(" ");
+  $("signals").innerHTML = a.forecast.signals.map(s=>`<span>${s.label} · ${s.points>0?"+":""}${s.points}</span>`).join("");
+  $("flips").innerHTML = "<b>What would change the Judge's mind —</b> " + a.forecast.flip_conditions.join(" ");
   const vc = a.claims.filter(c=>c.status==="verified"), qc = a.claims.filter(c=>c.status!=="verified");
-  $("claims-v").innerHTML = vc.map(c=>`<div class="claim v"><div class="st">✓ Verified · ${c.route}</div><p>${c.text}</p><div class="psg">“${c.passage}”</div><div class="src">${c.source}${c.link?` · <a href="${c.link}" target="_blank" rel="noopener">open source</a>`:""}</div></div>`).join("") || "<p class='spin'>None yet.</p>";
-  $("claims-q").innerHTML = qc.map(c=>`<div class="claim q"><div class="st">⛔ Quarantined · ${c.route}</div><p>${c.text}</p><div class="src">${c.source}</div></div>`).join("") || "<p class='spin'>Nothing quarantined for this company right now — fire Drill 1 to see the quarantine work.</p>";
+  $("claims-v").innerHTML = vc.map(c=>`<div class="claim"><div class="stamp v">Verified</div><p>${c.text}</p><div class="psg">“${c.passage}”</div><div class="src">${c.source} · via ${c.route}${c.link?` · <a href="${c.link}" target="_blank" rel="noopener">open the source</a>`:""}</div></div>`).join("") || "<p class='spin'>Nothing admitted yet.</p>";
+  $("claims-q").innerHTML = qc.map(c=>`<div class="claim"><div class="stamp q">Quarantined</div><p>${c.text}</p><div class="src">${c.source} · held out: ${c.route}</div></div>`).join("") || "<p class='spin'>Nothing quarantined for this company right now — fire Drill I and watch this page.</p>";
   $("plain-en").textContent = a.plain_english;
   $("plain-hi").textContent = a.hindi;
-  loadShield();
-  $("analysis-panel").scrollIntoView({behavior:"smooth", block:"nearest"});
+  loadShield(); loadTape(); loadCommits();
+}
+async function loadCommits(){
+  try{ const d = await (await fetch("/api/ledger")).json();
+    $("commits").innerHTML = d.commits.length ? d.commits.map(c=>`<div><span class="t">${c.time}</span><span><b>${c.name}</b></span><span class="${c.direction==='outperform'?'up':'down'}">${c.direction==='outperform'?'BEATS':'TRAILS'} NIFTY</span><span><b>${c.probability}%</b></span></div>`).join("") : "<div class='spin'>No forecasts committed yet.</div>";
+  }catch(e){}
 }
 async function showFeedResult(r){
-  const box = $("feed-result"); box.className = "feed-result show";
+  const box = $("feed-result"); box.className = "slip show";
   const v = r.verdict || {};
-  const col = v.verdict==="attack"||v.verdict==="manipulation" ? "var(--red)" : (r.entered_evidence ? "var(--green)" : "var(--amber)");
-  box.style.borderColor = col;
-  box.innerHTML = `<div style="font-weight:800;font-size:16px;color:${col}">${v.label||"Result"}</div>
-    <p style="margin-top:8px;line-height:1.6;font-size:14.5px">${r.explanation||v.reason||""}</p>
-    <p style="margin-top:8px;font-size:13.5px;color:var(--muted)">Forecast for ${r.ticker}: <b class="mono">${r.forecast_before}% → ${r.forecast_after}%</b> ${r.moved_forecast?"— the desk changed its mind on verified evidence.":"— unchanged."}</p>
-    ${r.live_headlines?`<p style="margin-top:8px;font-size:13px;color:var(--muted)">Live headlines pulled: ${r.live_headlines.join(" · ")}</p>`:""}`;
+  const bad = v.verdict==="attack" || v.verdict==="manipulation";
+  const stamp = bad ? `<div class="stamp q pop" style="font-size:12px;padding:6px 12px">Blocked</div>`
+    : (r.entered_evidence ? `<div class="stamp v pop" style="font-size:12px;padding:6px 12px;transform:rotate(4deg)">Admitted</div>`
+    : `<div class="stamp q pop" style="font-size:12px;padding:6px 12px">Quarantined</div>`);
+  box.innerHTML = `${stamp}<h4>${v.label||"The desk has ruled"}</h4>
+    <p>${r.explanation||v.reason||""}</p>
+    <div class="delta">Forecast for ${r.ticker}: ${r.forecast_before}% → ${r.forecast_after}% ${r.moved_forecast?"— the desk changed its position on verified evidence.":"— unmoved."}</div>
+    ${r.live_headlines?`<p style="font-size:13px;color:var(--ink2)">Live wire: ${r.live_headlines.join(" · ")}</p>`:""}`;
+  box.scrollIntoView({behavior:"smooth", block:"nearest"});
   loadShield();
   if(r.ticker) selectStock(r.ticker);
 }
@@ -274,7 +375,7 @@ async function submitFeed(){
   showFeedResult(r);
 }
 async function shock(kind){
-  $("feed-spin").textContent = "Running drill…";
+  $("feed-spin").textContent = "Running the drill…";
   const r = await (await fetch(`/api/shock/${kind}?ticker=${encodeURIComponent($("f-ticker").value||current)}`, {method:"POST"})).json();
   $("feed-spin").textContent = "";
   showFeedResult(r);
@@ -282,16 +383,16 @@ async function shock(kind){
 async function loadPortfolio(){
   const pf = await (await fetch("/api/portfolio")).json();
   $("pf-kpis").innerHTML = `
-    <div class="chip"><b>${inr(pf.total_value)}</b><span>Paper value</span></div>
-    <div class="chip"><b>${inr(pf.cash)}</b><span>Cash (${pf.cash_pct}%)</span></div>
-    <div class="chip"><b>${pf.positions.length}</b><span>Positions</span></div>
-    <div class="chip"><b>${pf.limits.single_stock_cap_pct}% / ${pf.limits.sector_cap_pct}%</b><span>Stock / sector caps</span></div>`;
-  $("pf-body").innerHTML = pf.positions.map(p=>`<tr><td><b>${p.name}</b><br><span class="mono" style="color:var(--faint);font-size:12px">${p.ticker}</span></td><td>${p.sector}</td><td class="mono">${p.shares}</td><td class="mono">${inr(p.price)}</td><td class="mono">${inr(p.value)}</td><td class="mono">${p.weight_pct}%</td><td style="min-width:120px"><div class="bar"><i style="width:${p.weight_pct/15*100}%"></i></div></td></tr>`).join("");
-  $("pf-log").innerHTML = pf.enforcement_log.length ? pf.enforcement_log.map(l=>`<li><b style="color:var(--amber)">${l.action}</b> — ${l.reason}</li>`).join("") : "<li>No limit was breached by this run — every proposed position already fit inside the caps.</li>";
+    <div><b>${inr(pf.total_value)}</b><span>Paper value</span></div>
+    <div><b>${pf.cash_pct}%</b><span>Kept in cash</span></div>
+    <div><b>${pf.positions.length}</b><span>Positions held</span></div>
+    <div><b>${pf.limits.single_stock_cap_pct}% / ${pf.limits.sector_cap_pct}%</b><span>Stock / sector caps</span></div>`;
+  $("pf-body").innerHTML = pf.positions.map(p=>`<tr><td><div class="nm" style="font-size:16.5px">${p.name}</div><div class="tk">${p.ticker}</div></td><td>${p.sector}</td><td class="mono">${p.shares}</td><td class="mono">${inr(p.price)}</td><td class="mono">${inr(p.value)}</td><td class="mono">${p.weight_pct}%</td><td style="min-width:110px"><div class="bar"><i style="width:${p.weight_pct/15*100}%"></i></div></td></tr>`).join("");
+  $("pf-log").innerHTML = pf.enforcement_log.length ? pf.enforcement_log.map(l=>`<li><b>${l.action}</b> — ${l.reason}</li>`).join("") : "<li>No pick broke a limit in this run — every position already sat inside the caps.</li>";
 }
 async function stress(){
   const s = await (await fetch("/api/stress")).json();
-  $("stress-out").textContent = `Market −10% → portfolio ${inr(s.portfolio_after_market_shock)} (drawdown ${s.drawdown_market_shock_pct}%). Worst single name −20% → ${inr(s.portfolio_after_worst_name)} (${s.drawdown_worst_name_pct}%). ${s.verdict}`;
+  $("stress-out").textContent = `Market −10% → the portfolio stands at ${inr(s.portfolio_after_market_shock)} (a ${Math.abs(s.drawdown_market_shock_pct)}% drawdown). Worst single name −20% → ${inr(s.portfolio_after_worst_name)}. ${s.verdict}`;
 }
 (async()=>{ await loadMarket(); await selectStock(current); await loadPortfolio(); })();
 </script>

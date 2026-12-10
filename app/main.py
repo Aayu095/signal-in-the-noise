@@ -33,6 +33,7 @@ _extra_docs: dict[str, list[dict]] = {}
 _seen_docs: set[str] = set()
 _claim_status: dict[str, str] = {}
 _analysis_cache: dict[str, dict] = {}
+_forecast_log: list[dict] = []
 
 
 def _count_claims(all_claims: list[dict]):
@@ -68,7 +69,20 @@ def run_analysis(ticker: str) -> dict:
     result = agents.analyse(stock, all_claims, screened)
     result["shield"] = dict(SHIELD)
     _analysis_cache[ticker] = result
+    f = result["forecast"]
+    entry = {
+        "time": datetime.now(timezone.utc).strftime("%H:%M UTC"),
+        "ticker": ticker, "name": stock["name"],
+        "direction": f["direction"], "probability": f["probability"],
+    }
+    if not _forecast_log or _forecast_log[-1]["ticker"] != ticker or _forecast_log[-1]["probability"] != f["probability"]:
+        _forecast_log.append(entry)
     return result
+
+
+@app.get("/api/ledger")
+def api_ledger():
+    return {"commits": _forecast_log[-24:][::-1]}
 
 
 @app.get("/")
