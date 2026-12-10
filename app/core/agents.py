@@ -69,6 +69,24 @@ def analyse(stock: dict, claims: list[dict], screened_docs: list[dict]) -> dict:
         bear_points.insert(0, f"Trend is broken: price ₹{stock['price']:,} sits below the 50-day average of ₹{stock['sma50']:,}.")
     if stock["volatility_pct"] > 35:
         bear_points.append(f"Volatility is high at {stock['volatility_pct']}% annualised — position size must respect that.")
+    if stock["price"] > stock["sma200"]:
+        bull_points.append(f"The long trend agrees: price is above the 200-day average of ₹{stock['sma200']:,}.")
+    else:
+        bear_points.append(f"The long trend disagrees: price is below the 200-day average of ₹{stock['sma200']:,}.")
+    if stock["return_30d_pct"] > 3:
+        bull_points.append(f"Momentum is real: {stock['return_30d_pct']:+.1f}% over the last 30 days, measured from live prices.")
+    if stock["return_30d_pct"] < -3:
+        bear_points.append(f"Momentum is against it: {stock['return_30d_pct']:+.1f}% over the last 30 days, measured from live prices.")
+    if stock["rsi14"] < 32:
+        bull_points.append(f"RSI(14) is {stock['rsi14']} — washed out; sellers look exhausted.")
+    if stock["rsi14"] > 72:
+        bear_points.append(f"RSI(14) is {stock['rsi14']} — overbought; the easy money is already made.")
+    if stock["drawdown_from_high_pct"] < -8:
+        bear_points.append(f"It sits {abs(stock['drawdown_from_high_pct']):.1f}% below its 6-month high — something already went wrong once.")
+    if stock["change_pct"] < -1:
+        bear_points.append(f"Today's tape is weak: {stock['change_pct']:+.2f}% on the day so far.")
+    bull_points = bull_points[:4]
+    bear_points = bear_points[:4]
     if not bull_points:
         bull_points.append("No verified positive evidence strong enough to argue from — the Bull case rests on valuation mean-reversion only.")
     if not bear_points:

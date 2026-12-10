@@ -68,14 +68,26 @@ def data_claims(stock: dict) -> list[dict]:
     return claims
 
 
+_GENERIC = {
+    "share", "shares", "stock", "stocks", "price", "prices", "lakh",
+    "crore", "percent", "market", "today", "live", "news", "rises",
+    "rise", "rising", "falls", "fall", "fell", "amid", "india",
+    "indian", "company", "limited", "update", "report", "reports",
+    "says", "said", "high", "low", "quarter", "earnings", "target",
+    "targets", "rally", "jump", "jumps", "surge", "ahead", "week",
+}
+
+
 def _distinctive(tokens_by_doc: list[set[str]]) -> set[str]:
     """Tokens rare across the pack — names, firms, numbers. Two stories
-    sharing two rare tokens are almost always the same story."""
+    sharing two rare tokens are almost always the same story. Generic
+    market vocabulary never counts: two different stories both say
+    'lakh shares', and that must not corroborate either of them."""
     from collections import Counter
     freq = Counter()
     for toks in tokens_by_doc:
         freq.update(toks)
-    return {t for t, n in freq.items() if n <= 2}
+    return {t for t, n in freq.items() if n <= 2} - _GENERIC
 
 
 def _common(tokens_by_doc: list[set[str]]) -> set[str]:
