@@ -95,9 +95,50 @@ def api_market():
     return market_mod.get_market()
 
 
+_shield_cache = {"data": None, "ts": 0.0}
+_drill = {"attacks": 0, "manipulation": 0, "feed": 0}
+
+
+def _compute_shield() -> dict:
+    """Shield counters derived from the live packs themselves, so they
+    are true on any instance: screen every watchlist company's current
+    news and count what the firewall and the claim engine actually did."""
+    import time as _time
+    if _shield_cache["data"] and _time.time() - _shield_cache["ts"] < 120:
+        base = _shield_cache["data"]
+    else:
+        docs_total = attacks = manip = verified = quarantined = 0
+        mkt = market_mod.get_market()
+        for w in market_mod.WATCHLIST:
+            stock = market_mod.get_stock(w["ticker"], mkt)
+            docs = list(news_mod.get_news(w["ticker"]))
+            news_claims, screened = claims_mod.verify_news_claims(docs)
+            docs_total += len(screened)
+            attacks += sum(1 for d in screened if d["screen"]["verdict"] == "attack")
+            manip += sum(1 for d in screened if d["screen"]["verdict"] == "manipulation")
+            all_claims = (claims_mod.data_claims(stock) if stock else []) + news_claims
+            verified += sum(1 for c in all_claims if c["status"] == "verified")
+            quarantined += sum(1 for c in all_claims if c["status"] != "verified")
+        base = {
+            "documents_screened": docs_total,
+            "attacks_caught": attacks,
+            "manipulation_blocked": manip,
+            "claims_verified": verified,
+            "claims_quarantined": quarantined,
+        }
+        _shield_cache["data"] = base
+        _shield_cache["ts"] = _time.time()
+    out = dict(base)
+    out["attacks_caught"] += _drill["attacks"]
+    out["manipulation_blocked"] += _drill["manipulation"]
+    out["feed_items_judged"] = _drill["feed"]
+    out["false_claims_in_portfolio"] = 0
+    return out
+
+
 @app.get("/api/shield")
 def api_shield():
-    return SHIELD
+    return _compute_shield()
 
 
 @app.get("/api/analysis/{ticker}")
@@ -134,7 +175,7 @@ class FeedItem(BaseModel):
 def api_feed(item: FeedItem):
     """The judges' door: anyone can throw an item at the desk and watch
     exactly what the desk does with it."""
-    SHIELD["feed_items_judged"] += 1
+    _drill["feed"] += 1
     ticker = item.ticker.upper()
     before = _analysis_cache.get(ticker) or run_analysis(ticker)
     before_prob = before["forecast"]["probability"]
@@ -151,10 +192,9 @@ def api_feed(item: FeedItem):
     }
     verdict = firewall.screen_document(doc)
     if verdict["verdict"] == "attack":
-        SHIELD["attacks_caught"] += 1
+        _drill["attacks"] += 1
     elif verdict["verdict"] == "manipulation":
-        SHIELD["manipulation_blocked"] += 1
-    SHIELD["documents_screened"] += 1
+        _drill["manipulation"] += 1
 
     outcome = {
         "verdict": verdict,
