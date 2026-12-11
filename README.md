@@ -26,7 +26,7 @@ Retail investors in India decide what to buy from tips, social-media hype and he
 
 - **Prices & history:** Yahoo Finance via [yfinance](https://github.com/ranaroussi/yfinance) — NSE tickers (`.NS`), NIFTY 50 index (`^NSEI`).
 - **News:** Google News RSS — named Indian and international outlets; every claim links back to its source.
-- **Models:** a deterministic signal engine computed from live data (trend, momentum, RSI, volatility, verified-news tone). When a `GEMINI_API_KEY` is configured, Gemini 2.0 Flash polishes the Judge's written thesis using only the verified evidence pack — it cannot introduce new facts or change any number.
+- **Models:** a deterministic signal engine computed from live data (trend, momentum, RSI, volatility, verified-news tone). When a `GEMINI_API_KEY` is configured, Gemini 2.5 Flash polishes the Judge's written thesis using only the verified evidence pack — it cannot introduce new facts or change any number.
 
 ## Tech
 
